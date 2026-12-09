@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e3142"/>
+      <stop offset="100%" stop-color="#191a21"/>
+    </linearGradient>
+    <linearGradient id="rim1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bd93f9" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#ff79c6" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#8be9fd" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#bd93f9" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#8be9fd" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#191a21" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arrow1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bd93f9"/>
+      <stop offset="100%" stop-color="#8be9fd"/>
+    </linearGradient>
+    <linearGradient id="brush1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff79c6"/>
+      <stop offset="55%" stop-color="#ffb86c"/>
+      <stop offset="100%" stop-color="#50fa7b"/>
+    </linearGradient>
+    <filter id="shadow1" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0b0c12" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Tile -->
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#bg1)"/>
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#glow1)"/>
+  <rect x="12" y="12" width="232" height="232" rx="50" fill="none" stroke="url(#rim1)" stroke-width="3"/>
+
+  <!-- Outer Markdown Frame -->
+  <rect x="44" y="54" width="168" height="122" rx="22" fill="#21222c" stroke="#44475a" stroke-width="3" filter="url(#shadow1)"/>
+
+  <!-- Bold Geometric M -->
+  <path d="M 68 144 L 68 86 L 86 86 L 104 112 L 122 86 L 140 86 L 140 144 L 122 144 L 122 112 L 104 136 L 86 112 L 86 144 Z" fill="#f8f8f2"/>
+
+  <!-- Bold Downward Arrow -->
+  <path d="M 164 86 L 182 86 L 182 118 L 196 118 L 173 145 L 150 118 L 164 118 Z" fill="url(#arrow1)"/>
+
+  <!-- Stylized Color Drop / Paintbrush Badge (bottom-right) -->
+  <g transform="translate(174, 150)" filter="url(#shadow1)">
+    <circle cx="26" cy="26" r="28" fill="#282a36" stroke="#bd93f9" stroke-width="2.5"/>
+    <path d="M 26 8 C 26 8 40 23 40 31.5 C 40 39.2 33.7 45 26 45 C 18.3 45 12 39.2 12 31.5 C 12 23 26 8 26 8 Z" fill="url(#brush1)"/>
+    <circle cx="21" cy="30" r="3.5" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+
+  <!-- Dracula Palette Swatch Dots -->
+  <g transform="translate(0, 204)">
+    <circle cx="64" cy="0" r="6.5" fill="#bd93f9"/>
+    <circle cx="85" cy="0" r="6.5" fill="#ff79c6"/>
+    <circle cx="106" cy="0" r="6.5" fill="#8be9fd"/>
+    <circle cx="127" cy="0" r="6.5" fill="#50fa7b"/>
+    <circle cx="148" cy="0" r="6.5" fill="#ffb86c"/>
+  </g>
+</svg>

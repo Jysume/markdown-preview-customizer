@@ -1,0 +1,352 @@
+{
+  "name": "markdown-preview-customizer",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.3.0",
+  "publisher": "Jysume",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "repository":"https://github.com/Jysume/markdown-preview-customizer",
+  "galleryBanner": {
+    "color": "#282a36",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "theme",
+    "css",
+    "dracula",
+    "customizer",
+    "mermaid"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "markdown.markdownItPlugins": true,
+    "commands": [
+      {
+        "command": "markdownPreviewCustomizer.openCustomizer",
+        "title": "%cmd.openCustomizer%",
+        "icon": "$(paintcan)"
+      },
+      {
+        "command": "markdownPreviewCustomizer.switchPreset",
+        "title": "%cmd.switchPreset%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.createPreset",
+        "title": "%cmd.createPreset%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.deletePreset",
+        "title": "%cmd.deletePreset%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.toggleEnabled",
+        "title": "%cmd.toggleEnabled%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.exportCss",
+        "title": "%cmd.exportCss%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.exportPreset",
+        "title": "%cmd.exportPreset%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.importPresets",
+        "title": "%cmd.importPresets%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.openPresetsFolder",
+        "title": "%cmd.openPresetsFolder%"
+      },
+      {
+        "command": "markdownPreviewCustomizer.resetOverrides",
+        "title": "%cmd.resetOverrides%"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "markdownPreviewCustomizer.openCustomizer",
+          "when": "editorLangId == markdown || webviewId == 'markdown.preview'",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "markdownPreviewCustomizer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.enabled.description%"
+        },
+        "markdownPreviewCustomizer.preset": {
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "dracula",
+                "one-dark-pro",
+                "github-dark",
+                "github-light",
+                "catppuccin-mocha",
+                "catppuccin-latte",
+                "tokyo-night",
+                "nord",
+                "solarized-light",
+                "vscode-default"
+              ],
+              "enumDescriptions": [
+                "%config.preset.dracula%",
+                "%config.preset.oneDarkPro%",
+                "%config.preset.githubDark%",
+                "%config.preset.githubLight%",
+                "%config.preset.catppuccinMocha%",
+                "%config.preset.catppuccinLatte%",
+                "%config.preset.tokyoNight%",
+                "%config.preset.nord%",
+                "%config.preset.solarizedLight%",
+                "%config.preset.vscodeDefault%"
+              ]
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "dracula",
+          "description": "%config.preset.description%"
+        },
+        "markdownPreviewCustomizer.customPresets": {
+          "type": "object",
+          "default": {},
+          "description": "%config.customPresets.description%",
+          "deprecationMessage": "%config.customPresets.deprecated%",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name", "styles"],
+            "properties": {
+              "name": { "type": "string" },
+              "styles": { "type": "object" },
+              "customCss": { "type": "string" }
+            }
+          }
+        },
+        "markdownPreviewCustomizer.styles": {
+          "type": "object",
+          "default": {},
+          "description": "%config.styles.description%",
+          "additionalProperties": false,
+          "properties": {
+            "typography": {
+              "type": "object",
+              "description": "%config.styles.typography%",
+              "additionalProperties": false,
+              "properties": {
+                "fontFamily": { "type": "string", "description": "%config.styles.typography.fontFamily%" },
+                "codeFontFamily": { "type": "string", "description": "%config.styles.typography.codeFontFamily%" },
+                "fontSize": { "type": "string", "description": "%config.styles.typography.fontSize%" },
+                "lineHeight": { "type": "string", "description": "%config.styles.typography.lineHeight%" },
+                "maxWidth": { "type": "string", "description": "%config.styles.typography.maxWidth%" },
+                "paddingLeft": { "type": "string", "description": "%config.styles.typography.paddingLeft%" },
+                "paddingRight": { "type": "string", "description": "%config.styles.typography.paddingRight%" }
+              }
+            },
+            "colors": {
+              "type": "object",
+              "description": "%config.styles.colors%",
+              "additionalProperties": false,
+              "properties": {
+                "background": { "type": "string", "description": "%config.styles.colors.background%" },
+                "foreground": { "type": "string", "description": "%config.styles.colors.foreground%" },
+                "selectionBackground": { "type": "string", "description": "%config.styles.colors.selectionBackground%" },
+                "selectionForeground": { "type": "string", "description": "%config.styles.colors.selectionForeground%" }
+              }
+            },
+            "headings": {
+              "type": "object",
+              "description": "%config.styles.headings%",
+              "additionalProperties": false,
+              "properties": {
+                "hideBorderBottom": { "type": "boolean", "description": "%config.styles.headings.hideBorderBottom%" },
+                "h1": { "type": "string", "description": "%config.styles.headings.h1%" },
+                "h2": { "type": "string", "description": "%config.styles.headings.h2%" },
+                "h3": { "type": "string", "description": "%config.styles.headings.h3%" },
+                "h4": { "type": "string", "description": "%config.styles.headings.h4%" },
+                "h5": { "type": "string", "description": "%config.styles.headings.h5%" },
+                "h6": { "type": "string", "description": "%config.styles.headings.h6%" },
+                "h1Size": { "type": "string", "description": "%config.styles.headings.h1Size%" },
+                "h2Size": { "type": "string", "description": "%config.styles.headings.h2Size%" },
+                "h3Size": { "type": "string", "description": "%config.styles.headings.h3Size%" },
+                "h4Size": { "type": "string", "description": "%config.styles.headings.h4Size%" },
+                "h5Size": { "type": "string", "description": "%config.styles.headings.h5Size%" },
+                "h6Size": { "type": "string", "description": "%config.styles.headings.h6Size%" }
+              }
+            },
+            "inline": {
+              "type": "object",
+              "description": "%config.styles.inline%",
+              "additionalProperties": false,
+              "properties": {
+                "strongColor": { "type": "string", "description": "%config.styles.inline.strongColor%" },
+                "emColor": { "type": "string", "description": "%config.styles.inline.emColor%" },
+                "markColor": { "type": "string", "description": "%config.styles.inline.markColor%" },
+                "markBackground": { "type": "string", "description": "%config.styles.inline.markBackground%" },
+                "linkColor": { "type": "string", "description": "%config.styles.inline.linkColor%" },
+                "linkHoverColor": { "type": "string", "description": "%config.styles.inline.linkHoverColor%" },
+                "linkItalic": { "type": "boolean", "description": "%config.styles.inline.linkItalic%" }
+              }
+            },
+            "blockquote": {
+              "type": "object",
+              "description": "%config.styles.blockquote%",
+              "additionalProperties": false,
+              "properties": {
+                "color": { "type": "string", "description": "%config.styles.blockquote.color%" },
+                "borderColor": { "type": "string", "description": "%config.styles.blockquote.borderColor%" },
+                "borderWidth": { "type": "string", "description": "%config.styles.blockquote.borderWidth%" },
+                "background": { "type": "string", "description": "%config.styles.blockquote.background%" },
+                "italic": { "type": "boolean", "description": "%config.styles.blockquote.italic%" }
+              }
+            },
+            "elements": {
+              "type": "object",
+              "description": "%config.styles.elements%",
+              "additionalProperties": false,
+              "properties": {
+                "hrColor": { "type": "string", "description": "%config.styles.elements.hrColor%" },
+                "hrHeight": { "type": "string", "description": "%config.styles.elements.hrHeight%" },
+                "imageCenter": { "type": "boolean", "description": "%config.styles.elements.imageCenter%" },
+                "imageBorderRadius": { "type": "string", "description": "%config.styles.elements.imageBorderRadius%" },
+                "listNestedGuide": { "type": "boolean", "description": "%config.styles.elements.listNestedGuide%" },
+                "listNestedGuideColor": { "type": "string", "description": "%config.styles.elements.listNestedGuideColor%" }
+              }
+            },
+            "table": {
+              "type": "object",
+              "description": "%config.styles.table%",
+              "additionalProperties": false,
+              "properties": {
+                "background": { "type": "string", "description": "%config.styles.table.background%" },
+                "borderColor": { "type": "string", "description": "%config.styles.table.borderColor%" },
+                "headerBackground": { "type": "string", "description": "%config.styles.table.headerBackground%" },
+                "headerColor": { "type": "string", "description": "%config.styles.table.headerColor%" },
+                "cellBackground": { "type": "string", "description": "%config.styles.table.cellBackground%" },
+                "cellColor": { "type": "string", "description": "%config.styles.table.cellColor%" },
+                "stripedBackground": { "type": "string", "description": "%config.styles.table.stripedBackground%" }
+              }
+            },
+            "code": {
+              "type": "object",
+              "description": "%config.styles.code%",
+              "additionalProperties": false,
+              "properties": {
+                "inlineColor": { "type": "string", "description": "%config.styles.code.inlineColor%" },
+                "inlineBackground": { "type": "string", "description": "%config.styles.code.inlineBackground%" },
+                "inlineBorderRadius": { "type": "string", "description": "%config.styles.code.inlineBorderRadius%" },
+                "inlineFontSize": { "type": "string", "description": "%config.styles.code.inlineFontSize%" },
+                "blockBackground": { "type": "string", "description": "%config.styles.code.blockBackground%" },
+                "blockBorderColor": { "type": "string", "description": "%config.styles.code.blockBorderColor%" },
+                "blockColor": { "type": "string", "description": "%config.styles.code.blockColor%" },
+                "blockBorderRadius": { "type": "string", "description": "%config.styles.code.blockBorderRadius%" },
+                "blockFontSize": { "type": "string", "description": "%config.styles.code.blockFontSize%" },
+                "blockLineHeight": { "type": "string", "description": "%config.styles.code.blockLineHeight%" },
+                "blockPadding": { "type": "string", "description": "%config.styles.code.blockPadding%" }
+              }
+            },
+            "syntax": {
+              "type": "object",
+              "description": "%config.styles.syntax%",
+              "additionalProperties": false,
+              "properties": {
+                "comment": { "type": "string", "description": "%config.styles.syntax.comment%" },
+                "keyword": { "type": "string", "description": "%config.styles.syntax.keyword%" },
+                "function": { "type": "string", "description": "%config.styles.syntax.function%" },
+                "type": { "type": "string", "description": "%config.styles.syntax.type%" },
+                "typeItalic": { "type": "boolean", "description": "%config.styles.syntax.typeItalic%" },
+                "builtin": { "type": "string", "description": "%config.styles.syntax.builtin%" },
+                "builtinItalic": { "type": "boolean", "description": "%config.styles.syntax.builtinItalic%" },
+                "number": { "type": "string", "description": "%config.styles.syntax.number%" },
+                "string": { "type": "string", "description": "%config.styles.syntax.string%" },
+                "variable": { "type": "string", "description": "%config.styles.syntax.variable%" },
+                "attribute": { "type": "string", "description": "%config.styles.syntax.attribute%" },
+                "attributeItalic": { "type": "boolean", "description": "%config.styles.syntax.attributeItalic%" },
+                "params": { "type": "string", "description": "%config.styles.syntax.params%" },
+                "paramsItalic": { "type": "boolean", "description": "%config.styles.syntax.paramsItalic%" },
+                "link": { "type": "string", "description": "%config.styles.syntax.link%" },
+                "addition": { "type": "string", "description": "%config.styles.syntax.addition%" },
+                "deletion": { "type": "string", "description": "%config.styles.syntax.deletion%" }
+              }
+            },
+            "mermaid": {
+              "type": "object",
+              "description": "%config.styles.mermaid%",
+              "additionalProperties": false,
+              "properties": {
+                "scale": { "type": "string", "description": "%config.styles.mermaid.scale%" },
+                "background": { "type": "string", "description": "%config.styles.mermaid.background%" },
+                "borderColor": { "type": "string", "description": "%config.styles.mermaid.borderColor%" },
+                "borderRadius": { "type": "string", "description": "%config.styles.mermaid.borderRadius%" },
+                "padding": { "type": "string", "description": "%config.styles.mermaid.padding%" },
+                "maxWidth": { "type": "string", "description": "%config.styles.mermaid.maxWidth%" },
+                "center": { "type": "boolean", "description": "%config.styles.mermaid.center%" },
+                "fontFamily": { "type": "string", "description": "%config.styles.mermaid.fontFamily%" },
+                "fontSize": { "type": "string", "description": "%config.styles.mermaid.fontSize%" },
+                "nodeBackground": { "type": "string", "description": "%config.styles.mermaid.nodeBackground%" },
+                "nodeBorderColor": { "type": "string", "description": "%config.styles.mermaid.nodeBorderColor%" },
+                "nodeTextColor": { "type": "string", "description": "%config.styles.mermaid.nodeTextColor%" },
+                "nodeBorderWidth": { "type": "string", "description": "%config.styles.mermaid.nodeBorderWidth%" },
+                "edgeColor": { "type": "string", "description": "%config.styles.mermaid.edgeColor%" },
+                "edgeLabelBackground": { "type": "string", "description": "%config.styles.mermaid.edgeLabelBackground%" },
+                "edgeLabelColor": { "type": "string", "description": "%config.styles.mermaid.edgeLabelColor%" },
+                "clusterBackground": { "type": "string", "description": "%config.styles.mermaid.clusterBackground%" },
+                "clusterBorderColor": { "type": "string", "description": "%config.styles.mermaid.clusterBorderColor%" },
+                "clusterTitleColor": { "type": "string", "description": "%config.styles.mermaid.clusterTitleColor%" },
+                "actorBackground": { "type": "string", "description": "%config.styles.mermaid.actorBackground%" },
+                "actorBorderColor": { "type": "string", "description": "%config.styles.mermaid.actorBorderColor%" },
+                "actorTextColor": { "type": "string", "description": "%config.styles.mermaid.actorTextColor%" },
+                "noteBackground": { "type": "string", "description": "%config.styles.mermaid.noteBackground%" },
+                "noteBorderColor": { "type": "string", "description": "%config.styles.mermaid.noteBorderColor%" },
+                "noteTextColor": { "type": "string", "description": "%config.styles.mermaid.noteTextColor%" }
+              }
+            }
+          }
+        },
+        "markdownPreviewCustomizer.customCss": {
+          "type": "string",
+          "default": "",
+          "description": "%config.customCss.description%"
+        },
+        "markdownPreviewCustomizer.showStatusBarItem": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showStatusBarItem.description%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "watch": "bun run scripts/build.ts --watch",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test",
+    "package": "bun run build && bun run scripts/package-vsix.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.7.0"
+  }
+}
