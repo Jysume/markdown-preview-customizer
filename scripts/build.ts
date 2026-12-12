@@ -18,7 +18,7 @@ async function buildAll(): Promise<boolean> {
       target: 'node',
       format: 'cjs',
       external: ['vscode'],
-      sourcemap: 'linked',
+      sourcemap: isWatch ? 'linked' : 'none',
       minify: !isWatch,
     }),
     Bun.build({
@@ -27,7 +27,7 @@ async function buildAll(): Promise<boolean> {
       naming: 'webview.js',
       target: 'browser',
       format: 'iife',
-      sourcemap: 'linked',
+      sourcemap: isWatch ? 'linked' : 'none',
       minify: !isWatch,
     }),
   ]);

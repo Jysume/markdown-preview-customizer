@@ -1,3 +1,5 @@
+import * as os from 'node:os';
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { randomBytes } from 'node:crypto';
 import { isBuiltInPresetId } from '../shared/presets';
@@ -298,6 +300,14 @@ export class CustomizerPanel implements vscode.Disposable {
     }
   }
 
+  private getDefaultSaveUri(fileName: string): vscode.Uri {
+    const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+    if (workspaceFolder) {
+      return vscode.Uri.joinPath(workspaceFolder.uri, fileName);
+    }
+    return vscode.Uri.file(path.join(os.homedir(), fileName));
+  }
+
   public async handleExportJson(): Promise<void> {
     const state = this.configService.getState();
     const customEntry =
@@ -306,7 +316,7 @@ export class CustomizerPanel implements vscode.Disposable {
     if (customEntry) {
       const defaultFile = presetIdToFileName(state.preset);
       const uri = await vscode.window.showSaveDialog({
-        defaultUri: vscode.Uri.file(defaultFile),
+        defaultUri: this.getDefaultSaveUri(defaultFile),
         filters: { JSON: ['json'] },
       });
       if (!uri) return;
@@ -328,7 +338,7 @@ export class CustomizerPanel implements vscode.Disposable {
     }
 
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(`markdown-preview-${state.preset}.json`),
+      defaultUri: this.getDefaultSaveUri(`markdown-preview-${state.preset}.json`),
       filters: { JSON: ['json'] },
     });
     if (!uri) return;
@@ -356,7 +366,7 @@ export class CustomizerPanel implements vscode.Disposable {
         : entry;
 
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(presetIdToFileName(id)),
+      defaultUri: this.getDefaultSaveUri(presetIdToFileName(id)),
       filters: { JSON: ['json'] },
     });
     if (!uri) return;
@@ -381,7 +391,7 @@ export class CustomizerPanel implements vscode.Disposable {
     }
 
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file('markdown-preview-custom-presets.json'),
+      defaultUri: this.getDefaultSaveUri('markdown-preview-custom-presets.json'),
       filters: { JSON: ['json'] },
     });
     if (!uri) return;
@@ -404,8 +414,9 @@ export class CustomizerPanel implements vscode.Disposable {
       void vscode.window.showInformationMessage(t(state.locale, 'msgNoActiveCssToExport'));
       return;
     }
+    const presetSlug = presetIdToFileName(state.preset).replace(/\.json$/i, '');
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(`markdown-preview-${state.preset}.css`),
+      defaultUri: this.getDefaultSaveUri(`markdown-preview-${presetSlug}.css`),
       filters: { CSS: ['css'] },
     });
     if (!uri) return;

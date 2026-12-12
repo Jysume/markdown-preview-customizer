@@ -135,6 +135,36 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function normalizeUrl(input: string | { url?: string } | undefined): string | undefined {
+  const raw = typeof input === 'string' ? input : input?.url;
+  if (!raw) return undefined;
+  let url = raw.trim().replace(/^git\+/, '');
+  if (/^github:/i.test(url)) url = `https://github.com/${url.slice(7)}`;
+  else if (/^[\w.-]+\/[\w.-]+$/.test(url)) url = `https://github.com/${url}`; // "owner/repo" shorthand
+  return url.replace(/\.git$/i, '');
+}
+
+function rewriteReadmeRelativeImages(
+  markdown: string,
+  repositoryUrl: string | undefined
+): string {
+  if (!repositoryUrl) return markdown;
+  const ghMatch = /^https?:\/\/github\.com\/([^/]+)\/([^/#?]+)/i.exec(repositoryUrl);
+  if (!ghMatch) return markdown;
+  const rawBase = `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/master/`;
+
+  return markdown.replace(
+    /(!\[[^\]]*\]\()([^)\s]+)(\s*(?:"[^"]*"|'[^']*')?\))/g,
+    (full, prefix: string, target: string, suffix: string) => {
+      if (/^(?:https?:|data:|#|\/)/i.test(target)) {
+        return full;
+      }
+      const cleaned = target.replace(/^\.\//, '');
+      return `${prefix}${rawBase}${cleaned}${suffix}`;
+    }
+  );
+}
+
 async function main(): Promise<void> {
   const rootDir = process.cwd();
   const pkgRaw = await readFile(join(rootDir, 'package.json'), 'utf8');
@@ -142,8 +172,14 @@ async function main(): Promise<void> {
     name: string;
     publisher: string;
     version: string;
+    main?: string;
+    extensionKind?: string | string[];
     icon?: string;
     license?: string;
+    repository?: string | { type?: string; url?: string };
+    bugs?: string | { url?: string };
+    homepage?: string;
+    pricing?: string;
     keywords?: string[];
     engines?: { vscode?: string };
     categories?: string[];
@@ -166,6 +202,19 @@ async function main(): Promise<void> {
   const hasLicense = existsSync(join(rootDir, 'LICENSE.txt'));
   const engineVersion = pkg.engines?.vscode ?? '^1.80.0';
   const tags = (pkg.keywords ?? []).slice(0, 30).join(',');
+
+  const requiredFiles = [
+    'package.json',
+    'package.nls.json',
+    'dist/extension.js',
+    'dist/webview.js',
+    'dist/webview.css',
+  ];
+  for (const relPath of requiredFiles) {
+    if (!existsSync(join(rootDir, relPath))) {
+      throw new Error(`Missing required package file: ${relPath}`);
+    }
+  }
 
   const candidateFiles = [
     'package.json',
@@ -204,13 +253,22 @@ async function main(): Promise<void> {
       ? `\n    <Icon>extension/${escapeXml(iconRelPath)}</Icon>`
       : '';
 
+  const extensionKindValue = Array.isArray(pkg.extensionKind)
+    ? pkg.extensionKind.join(',')
+    : typeof pkg.extensionKind === 'string' && pkg.extensionKind.trim().length > 0
+      ? pkg.extensionKind.trim()
+      : 'ui,workspace';
+
   const propertiesList: Array<{ id: string; value: string }> = [
     { id: 'Microsoft.VisualStudio.Code.Engine', value: engineVersion },
     { id: 'Microsoft.VisualStudio.Code.ExtensionDependencies', value: '' },
     { id: 'Microsoft.VisualStudio.Code.ExtensionPack', value: '' },
-    { id: 'Microsoft.VisualStudio.Code.ExtensionKind', value: 'ui,workspace' },
+    { id: 'Microsoft.VisualStudio.Code.ExtensionKind', value: extensionKindValue },
     { id: 'Microsoft.VisualStudio.Code.LocalizedLanguages', value: '' },
   ];
+  if (pkg.main) {
+    propertiesList.push({ id: 'Microsoft.VisualStudio.Code.ExecutesCode', value: 'true' });
+  }
   if (pkg.galleryBanner?.color) {
     propertiesList.push({
       id: 'Microsoft.VisualStudio.Services.Branding.Color',
@@ -223,6 +281,31 @@ async function main(): Promise<void> {
       value: pkg.galleryBanner.theme,
     });
   }
+
+  const repositoryUrl = normalizeUrl(pkg.repository);
+  const bugsUrl =
+    normalizeUrl(pkg.bugs) ??
+    (repositoryUrl && /github\.com/i.test(repositoryUrl) ? `${repositoryUrl}/issues` : undefined);
+  const homepageUrl = pkg.homepage?.trim() || undefined;
+  if (repositoryUrl) {
+    propertiesList.push(
+      { id: 'Microsoft.VisualStudio.Services.Links.Source', value: repositoryUrl },
+      { id: 'Microsoft.VisualStudio.Services.Links.Getstarted', value: repositoryUrl },
+      /github\.com/i.test(repositoryUrl)
+        ? { id: 'Microsoft.VisualStudio.Services.Links.GitHub', value: repositoryUrl }
+        : { id: 'Microsoft.VisualStudio.Services.Links.Repository', value: repositoryUrl }
+    );
+  }
+  if (bugsUrl) {
+    propertiesList.push({ id: 'Microsoft.VisualStudio.Services.Links.Support', value: bugsUrl });
+  }
+  if (homepageUrl) {
+    propertiesList.push({ id: 'Microsoft.VisualStudio.Services.Links.Learn', value: homepageUrl });
+  }
+  propertiesList.push(
+    { id: 'Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown', value: 'true' },
+    { id: 'Microsoft.VisualStudio.Services.Content.Pricing', value: pkg.pricing ?? 'Free' }
+  );
 
   const propertiesXml = propertiesList
     .map((p) => `      <Property Id="${escapeXml(p.id)}" Value="${escapeXml(p.value)}" />`)
@@ -280,7 +363,13 @@ ${assetLines.join('\n')}
   for (const relPath of candidateFiles) {
     const absPath = join(rootDir, relPath);
     if (!existsSync(absPath)) continue;
-    const data = await readFile(absPath);
+    let data: Uint8Array;
+    if (relPath === 'README.md') {
+      const readmeText = await readFile(absPath, 'utf8');
+      data = encoder.encode(rewriteReadmeRelativeImages(readmeText, repositoryUrl));
+    } else {
+      data = await readFile(absPath);
+    }
     entries.push({
       name: `extension/${relative(rootDir, absPath).replace(/\\/g, '/')}`,
       data,

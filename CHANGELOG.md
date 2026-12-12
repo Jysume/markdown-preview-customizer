@@ -2,6 +2,24 @@
 
 All notable changes to **Markdown Preview Customizer** will be documented in this file.
 
+## [0.3.2] - 2026-12-11
+
+### Fixed
+- Marketplace page now shows Repository / Issues / Homepage links: the VSIX packager writes `repository`, `bugs`, `homepage`, `ExecutesCode`, and `ExtensionKind` into `extension.vsixmanifest`, and rewrites relative README image links to GitHub raw URLs when packaging.
+- Serialized `ConfigService` configuration writes via a FIFO `SerialTaskQueue` to eliminate concurrent write races and premature flag resets.
+- Anchored export save dialogs to the active workspace folder (or user home directory) and sanitized `custom:*` preset slugs in exported `.css` filenames.
+- Localized the `'✓ Active'` QuickPick badge via `i18n.ts` and removed dangling `sourceMappingURL` comments from production builds.
+
+### Added
+- Cached active Markdown preview CSS in `ConfigService` with automatic invalidation on configuration, preset store, and workspace folder changes.
+- Declared `capabilities.untrustedWorkspaces` in `package.json` to restrict workspace-level `customCss`, `styles`, and `preset` overrides in untrusted workspaces.
+- Expanded Marketplace `keywords`, added Marketplace/License badges in `README.md`, pinned `@types/bun`, updated `.vscodeignore`, and added a GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+
+## [0.3.1] - 2026-12-09
+
+### Changed
+- Added GitHub repository metadata to `package.json`.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

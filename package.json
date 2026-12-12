@@ -2,11 +2,19 @@
   "name": "markdown-preview-customizer",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "Jysume",
   "license": "MIT",
   "icon": "assets/icon.png",
-  "repository":"https://github.com/Jysume/markdown-preview-customizer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jysume/markdown-preview-customizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jysume/markdown-preview-customizer/issues"
+  },
+  "homepage": "https://github.com/Jysume/markdown-preview-customizer#readme",
+  "pricing": "Free",
   "galleryBanner": {
     "color": "#282a36",
     "theme": "dark"
@@ -21,9 +29,15 @@
   "keywords": [
     "markdown",
     "preview",
+    "markdown preview",
     "theme",
     "css",
     "dracula",
+    "catppuccin",
+    "nord",
+    "tokyo night",
+    "one dark",
+    "github theme",
     "customizer",
     "mermaid"
   ],
@@ -31,6 +45,17 @@
   "activationEvents": [
     "onLanguage:markdown"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrustedWorkspaces.description%",
+      "restrictedConfigurations": [
+        "markdownPreviewCustomizer.customCss",
+        "markdownPreviewCustomizer.styles",
+        "markdownPreviewCustomizer.preset"
+      ]
+    }
+  },
   "contributes": {
     "markdown.markdownItPlugins": true,
     "commands": [
@@ -345,7 +370,7 @@
     "package": "bun run build && bun run scripts/package-vsix.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "^1.4.5",
     "@types/vscode": "^1.80.0",
     "typescript": "^5.7.0"
   }

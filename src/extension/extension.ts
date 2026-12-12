@@ -36,6 +36,10 @@ export function activate(context: vscode.ExtensionContext) {
     return state.customPresets[state.preset]?.name ?? state.preset;
   };
 
+  const getActiveBadge = (
+    locale: ReturnType<ConfigService['getState']>['locale']
+  ): string => `✓ ${t(locale, 'badgeActive')}`;
+
   const updateStatusBar = (): void => {
     if (!statusBarItem) return;
     const showSetting = configService.getShowStatusBarItem();
@@ -95,7 +99,7 @@ export function activate(context: vscode.ExtensionContext) {
       type PresetPickItem = vscode.QuickPickItem & { preset?: PresetId };
       const items: PresetPickItem[] = PRESET_IDS.map((id) => ({
         label: getBuiltInPresetLabel(state.locale, id),
-        description: id === state.preset ? '✓ Active' : undefined,
+        description: id === state.preset ? getActiveBadge(state.locale) : undefined,
         preset: id,
       }));
 
@@ -108,7 +112,7 @@ export function activate(context: vscode.ExtensionContext) {
         for (const [id, entry] of customEntries) {
           items.push({
             label: entry.name,
-            description: id === state.preset ? '✓ Active' : id,
+            description: id === state.preset ? getActiveBadge(state.locale) : id,
             preset: id,
           });
         }
@@ -144,7 +148,7 @@ export function activate(context: vscode.ExtensionContext) {
       }
       const items = customEntries.map(([id, entry]) => ({
         label: entry.name,
-        description: id === state.preset ? '✓ Active' : id,
+        description: id === state.preset ? getActiveBadge(state.locale) : id,
         id,
       }));
       const picked = await vscode.window.showQuickPick(items, {
@@ -190,7 +194,7 @@ export function activate(context: vscode.ExtensionContext) {
         },
         ...customEntries.map(([id, entry]) => ({
           label: entry.name,
-          description: id === state.preset ? '✓ Active' : id,
+          description: id === state.preset ? getActiveBadge(state.locale) : id,
           id,
         })),
       ];

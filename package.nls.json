@@ -1,6 +1,7 @@
 {
   "displayName": "Markdown Preview Customizer",
   "description": "Visually customize VS Code's built-in Markdown preview appearance (colors, fonts, headings, tables, code highlighting, and custom CSS) with live reload and settings.json sync.",
+  "capabilities.untrustedWorkspaces.description": "Workspace-level custom CSS and theme overrides are disabled in untrusted workspaces; your global settings continue to work.",
   "cmd.openCustomizer": "Markdown Preview: Open Appearance Customizer",
   "cmd.switchPreset": "Markdown Preview: Switch Appearance Preset",
   "cmd.createPreset": "Markdown Preview: Save Current Style as New Preset",

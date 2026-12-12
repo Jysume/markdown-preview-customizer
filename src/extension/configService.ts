@@ -24,6 +24,7 @@ import type {
   StateUpdatePatch,
 } from '../shared/types';
 import type { PresetStore } from './presetStore';
+import { SerialTaskQueue } from './serialQueue';
 
 const SECTION = 'markdownPreviewCustomizer';
 type ConfigKey = 'enabled' | 'preset' | 'customPresets' | 'styles' | 'customCss';
@@ -55,7 +56,8 @@ export class ConfigService implements vscode.Disposable {
   private readonly disposables: vscode.Disposable[] = [];
   private scope: ConfigTargetScope;
   private revision = 0;
-  private isInternalWriting = false;
+  private readonly writeQueue = new SerialTaskQueue();
+  private cachedActiveCss: string | undefined;
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly presetStore: PresetStore) {
@@ -63,6 +65,7 @@ export class ConfigService implements vscode.Disposable {
 
     this.disposables.push(
       this.presetStore.onDidChange(() => {
+        this.invalidateCssCache();
         this.revision++;
         this.schedulePreviewRefresh();
         this._onDidChangeState.fire(this.getState());
@@ -71,7 +74,8 @@ export class ConfigService implements vscode.Disposable {
         if (!e.affectsConfiguration(SECTION)) {
           return;
         }
-        if (this.isInternalWriting) {
+        this.invalidateCssCache();
+        if (this.writeQueue.pending > 0) {
           return;
         }
         if (e.affectsConfiguration(`${SECTION}.customPresets`)) {
@@ -94,9 +98,14 @@ export class ConfigService implements vscode.Disposable {
         if (!this.hasWorkspace() && this.scope === 'workspace') {
           this.scope = 'global';
         }
+        this.invalidateCssCache();
         this._onDidChangeState.fire(this.getState());
       })
     );
+  }
+
+  private invalidateCssCache(): void {
+    this.cachedActiveCss = undefined;
   }
 
   public dispose(): void {
@@ -175,11 +184,33 @@ export class ConfigService implements vscode.Disposable {
   }
 
   public getActiveCss(): string {
-    const state = this.getState();
-    if (!state.enabled) {
+    if (this.cachedActiveCss !== undefined) {
+      return this.cachedActiveCss;
+    }
+    const cfg = vscode.workspace.getConfiguration(SECTION);
+    const enabled = cfg.get<boolean>('enabled', true);
+    if (!enabled) {
+      this.cachedActiveCss = '';
       return '';
     }
-    return generatePreviewCss(state.resolved, state.customCss);
+    const rawPreset = cfg.get<string>('preset', 'dracula');
+    let preset: PresetId = 'dracula';
+    let customPresets: CustomPresetMap | undefined;
+    if (isBuiltInPresetId(rawPreset)) {
+      preset = rawPreset;
+    } else {
+      const customEntry = this.presetStore.get(rawPreset);
+      if (customEntry) {
+        preset = rawPreset;
+        customPresets = { [rawPreset]: customEntry };
+      }
+    }
+    const overrides = sanitizeThemeConfig(cfg.get<unknown>('styles', {}));
+    const customCss = cfg.get<string>('customCss', '') ?? '';
+    const resolved = resolveTheme(preset, overrides, customPresets);
+    const css = generatePreviewCss(resolved, customCss);
+    this.cachedActiveCss = css;
+    return css;
   }
 
   public setScope(scope: ConfigTargetScope): void {
@@ -197,27 +228,31 @@ export class ConfigService implements vscode.Disposable {
       : vscode.ConfigurationTarget.Global;
   }
 
-  private async writeUpdates(updates: ConfigWriteItem[]): Promise<void> {
-    if (updates.length === 0) return;
-    this.isInternalWriting = true;
-    try {
-      for (const item of updates) {
+  private writeUpdates(updates: ConfigWriteItem[]): Promise<void> {
+    if (updates.length === 0) return Promise.resolve();
+    const defaultTarget = this.getTarget();
+    const resolvedUpdates = updates.map((item) => ({
+      key: item.key,
+      value: item.value,
+      target: item.target ?? defaultTarget,
+    }));
+
+    return this.writeQueue.enqueue(async () => {
+      for (const item of resolvedUpdates) {
         const cfg = vscode.workspace.getConfiguration(SECTION);
-        const target = item.target ?? this.getTarget();
         const inspected = cfg.inspect(item.key);
         const existing =
-          target === vscode.ConfigurationTarget.Workspace
+          item.target === vscode.ConfigurationTarget.Workspace
             ? inspected?.workspaceValue
             : inspected?.globalValue;
 
         if (valuesEqual(existing, item.value)) {
           continue;
         }
-        await cfg.update(item.key, item.value, target);
+        await cfg.update(item.key, item.value, item.target);
+        this.invalidateCssCache();
       }
-    } finally {
-      this.isInternalWriting = false;
-    }
+    });
   }
 
   private collectGlobalShadowClearUpdates(
@@ -257,6 +292,7 @@ export class ConfigService implements vscode.Disposable {
     for (const [id, entry] of Object.entries(mergedLegacy)) {
       if (!this.presetStore.has(id)) {
         this.presetStore.savePreset(id, entry);
+        this.invalidateCssCache();
         migratedCount++;
       }
     }
@@ -369,6 +405,7 @@ export class ConfigService implements vscode.Disposable {
     }
 
     this.presetStore.savePreset(id, entry);
+    this.invalidateCssCache();
 
     this.revision++;
     await this.writeUpdates([
@@ -398,6 +435,7 @@ export class ConfigService implements vscode.Disposable {
     }
 
     this.presetStore.savePreset(id, updatedEntry);
+    this.invalidateCssCache();
 
     const cfg = vscode.workspace.getConfiguration(SECTION);
     const updates: ConfigWriteItem[] = [{ key: 'styles', value: undefined }];
@@ -430,6 +468,7 @@ export class ConfigService implements vscode.Disposable {
       ...existing,
       name: trimmed,
     });
+    this.invalidateCssCache();
 
     this.revision++;
     this._onDidChangeState.fire(this.getState());
@@ -443,6 +482,7 @@ export class ConfigService implements vscode.Disposable {
     }
     const deletedName = existing.name;
     this.presetStore.deletePreset(id);
+    this.invalidateCssCache();
 
     const cfg = vscode.workspace.getConfiguration(SECTION);
     const inspectedPreset = cfg.inspect<string>('preset');
@@ -535,6 +575,7 @@ export class ConfigService implements vscode.Disposable {
     }
 
     this.presetStore.savePreset(id, cleanEntry);
+    this.invalidateCssCache();
     this.revision++;
 
     if (activate) {
@@ -562,6 +603,7 @@ export class ConfigService implements vscode.Disposable {
     }
 
     if (entries.length > 0) {
+      this.invalidateCssCache();
       this.revision++;
       this.schedulePreviewRefresh();
       this._onDidChangeState.fire(this.getState());
@@ -574,6 +616,7 @@ export class ConfigService implements vscode.Disposable {
   }
 
   public schedulePreviewRefresh(): void {
+    this.invalidateCssCache();
     if (this.refreshTimer) {
       clearTimeout(this.refreshTimer);
     }

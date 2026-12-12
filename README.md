@@ -1,5 +1,9 @@
 # Markdown Preview Customizer
 
+[![Visual Studio Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/Jysume.markdown-preview-customizer)](https://marketplace.visualstudio.com/items?itemName=Jysume.markdown-preview-customizer)
+[![Visual Studio Marketplace Installs](https://img.shields.io/visual-studio-marketplace/i/Jysume.markdown-preview-customizer)](https://marketplace.visualstudio.com/items?itemName=Jysume.markdown-preview-customizer)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Jysume/markdown-preview-customizer/blob/master/LICENSE.txt)
+
 Visually customize VS Code's built-in Markdown preview appearance (colors, typography, headings, blockquotes, tables, nested list guides, `highlight.js` syntax highlighting, and custom raw CSS) with instant Shadow DOM live preview and two-way `settings.json` synchronization.
 
 可视化自定义 VS Code 内置 Markdown 预览界面外观（全局配色、字体排版、H1–H6 标题、引用块、表格、嵌套列表参考线、`highlight.js` 语法高亮与自定义 CSS），支持 Shadow DOM 0ms 实时沙盒预览、点选定位与 `settings.json` 双向同步。
@@ -51,5 +55,5 @@ bun run package
 Install the generated `.vsix` package:
 
 ```powershell
-code --install-extension markdown-preview-customizer-0.3.0.vsix
+code --install-extension markdown-preview-customizer-0.3.2.vsix
 ```

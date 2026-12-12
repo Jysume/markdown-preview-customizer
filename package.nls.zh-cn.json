@@ -1,6 +1,7 @@
 {
   "displayName": "Markdown Preview Customizer",
   "description": "可视化自定义 VS Code 内置 Markdown 预览界面的外观（颜色、字体、标题、表格、代码高亮与自定义 CSS），支持实时预览与 settings.json 双向同步。",
+  "capabilities.untrustedWorkspaces.description": "在未受信任的工作区中，将禁用工作区级别的自定义 CSS 和主题覆盖配置，但您的全局用户配置仍可正常生效。",
   "cmd.openCustomizer": "Markdown 预览: 打开外观自定义面板",
   "cmd.switchPreset": "Markdown 预览: 切换外观预设",
   "cmd.createPreset": "Markdown 预览: 将当前样式另存为新预设",
